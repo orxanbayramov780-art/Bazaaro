@@ -1,0 +1,44 @@
+name: Android APK Build (Bazaaro)
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract and Find Project
+        run: |
+          # Bazaaro.zip faylını açır (və ya hər hansı mövcud zip-i)
+          unzip -o Bazaaro.zip || unzip -o *.zip || echo "Zip tapılmadı"
+          
+          # gradlew faylını bütün qovluqlarda axtarırıq
+          GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
+          
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "HATA: Layihə daxilində gradlew tapılmadı!"
+            ls -R
+            exit 1
+          fi
+          
+          # İcazələri veririk
+          chmod +x "$GRADLEW_PATH"
+          echo "PROJ_DIR=$(dirname "$GRADLEW_PATH")" >> $GITHUB_ENV
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Build APK
+        run: |
+          cd ${{ env.PROJ_DIR }}
+          ./gradlew assembleDebug
+
+      - name: Find and Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bazaaro-APK
+          path: "**/*.apk"
