@@ -1,4 +1,4 @@
-name: Android APK Build (Bazaaro)
+name: Android APK Build (bazaaro)
 on: [push]
 jobs:
   build:
@@ -9,8 +9,8 @@ jobs:
 
       - name: Extract and Find Project
         run: |
-          # Bazaaro.zip faylını açır (və ya hər hansı mövcud zip-i)
-          unzip -o Bazaaro.zip || unzip -o *.zip || echo "Zip tapılmadı"
+          # bazaaro.zip faylını açır (və ya hər hansı mövcud zip-i)
+          unzip -o bazaaro.zip || unzip -o *.zip || echo "Zip tapılmadı"
           
           # gradlew faylını bütün qovluqlarda axtarırıq
           GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
